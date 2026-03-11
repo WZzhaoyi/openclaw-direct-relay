@@ -1,6 +1,15 @@
 node_modules/
 dist/
 reference/
+plan/
+
 *.tgz
+.DS_Store
 .env
-plan
+
+# IDE
+.idea/
+.vscode/
+
+# openclaw config (contains secrets)
+openclaw.json

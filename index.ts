@@ -182,7 +182,7 @@ export default function (api: any) {
       }
 
       // 解析
-      let body: { text?: string; channel?: string; to?: string };
+      let body: { text?: string; message?: string; channel?: string; to?: string };
       try {
         body = JSON.parse(await readBody(req));
       } catch {
@@ -190,8 +190,11 @@ export default function (api: any) {
         return true;
       }
 
-      const { text, channel, to } = body;
-      if (!text) { json(res, 400, { ok: false, error: "text required" }); return true; }
+      const { text, message, channel, to } = body;
+      let msg = ''
+      if (text) { msg = text }
+      else if(message) { msg = message }
+      if (!msg) { json(res, 400, { ok: false, error: "text/message required" }); return true; }
       if (!channel) { json(res, 400, { ok: false, error: "channel required" }); return true; }
       if (!to) { json(res, 400, { ok: false, error: "to required" }); return true; }
 
@@ -203,7 +206,7 @@ export default function (api: any) {
             json(res, 400, { ok: false, error: "telegram not available" });
             return true;
           }
-          await sendTelegram(telegramSend, to, text);
+          await sendTelegram(telegramSend, to, msg);
           logger.info(`[direct-relay] ✓ telegram → ${to}`);
           json(res, 200, { ok: true, channel: "telegram" });
           return true;
