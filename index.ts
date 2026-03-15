@@ -29,17 +29,19 @@ function json(res: ServerResponse, status: number, body: Record<string, unknown>
   res.end(JSON.stringify(body));
 }
 
-// ── Telegram 发送 ────────────────────────────────────────
-// 已通过 runtime 探测确认签名：
-//   async function sendMessageTelegram(to: string, text: string, opts?: {}): Promise<void>
+// ── Runtime channel 发送（第一类：Telegram / Discord / Slack 等）────────────
+// 这些 channel 由 openclaw 核心注入到 api.runtime.channel.<name>.<sendFn>
+// 签名均为：(to: string, text: string, opts?: {}) => Promise<void|{}>
 
-async function sendTelegram(
-  runtimeSendFn: (to: string, text: string, opts?: {}) => Promise<void>,
-  to: string,
-  text: string,
-) {
-  await runtimeSendFn(to, text);
-}
+const RUNTIME_CHANNELS: Record<string, string> = {
+  telegram: "sendMessageTelegram",
+  discord:  "sendMessageDiscord",
+  slack:    "sendMessageSlack",
+  signal:   "sendMessageSignal",
+  whatsapp: "sendMessageWhatsApp",
+  imessage: "sendMessageIMessage",
+  line:     "sendMessageLine",
+};
 
 // ── QQBot 发送 ───────────────────────────────────────────
 
@@ -143,11 +145,11 @@ export default function (api: any) {
     logger.warn("[direct-relay] hooks.token 未配置，/relay 将拒绝所有请求");
   }
 
-  // Telegram runtime 引用（已验证可用）
-  const telegramSend = api.runtime.channel?.telegram?.sendMessageTelegram;
-  logger.info(
-    `[direct-relay] telegram: ${telegramSend ? "可用" : "不可用"}`
-  );
+  // 日志各 runtime channel 可用状态
+  for (const [ch, fn] of Object.entries(RUNTIME_CHANNELS)) {
+    const avail = typeof api.runtime.channel?.[ch]?.[fn] === "function";
+    logger.info(`[direct-relay] ${ch}: ${avail ? "可用" : "不可用"}`);
+  }
 
   // QQBot 配置
   const qqAppId: string = config.channels?.qqbot?.appId || "";
@@ -191,24 +193,26 @@ export default function (api: any) {
       }
 
       const { text, message, channel, to } = body;
-      let msg = ''
-      if (text) { msg = text }
-      else if(message) { msg = message }
-      if (!msg) { json(res, 400, { ok: false, error: "text/message required" }); return true; }
+      let content = ''
+      if (text) { content = text }
+      else if(message) { content = message }
+      if (!content) { json(res, 400, { ok: false, error: "text/message required" }); return true; }
       if (!channel) { json(res, 400, { ok: false, error: "channel required" }); return true; }
       if (!to) { json(res, 400, { ok: false, error: "to required" }); return true; }
 
       // ── 分发 ─────────────────────────────────────────
 
       try {
-        if (channel === "telegram") {
-          if (!telegramSend) {
-            json(res, 400, { ok: false, error: "telegram not available" });
+        if (channel in RUNTIME_CHANNELS) {
+          const fn = RUNTIME_CHANNELS[channel];
+          const sendFn = api.runtime.channel?.[channel]?.[fn];
+          if (typeof sendFn !== "function") {
+            json(res, 400, { ok: false, error: `${channel} not available` });
             return true;
           }
-          await sendTelegram(telegramSend, to, msg);
-          logger.info(`[direct-relay] ✓ telegram → ${to}`);
-          json(res, 200, { ok: true, channel: "telegram" });
+          await sendFn(to, content);
+          logger.info(`[direct-relay] ✓ ${channel} → ${to}`);
+          json(res, 200, { ok: true, channel });
           return true;
         }
 
@@ -217,7 +221,7 @@ export default function (api: any) {
             json(res, 400, { ok: false, error: "qqbot not configured" });
             return true;
           }
-          const result = await sendQQBot(qqAppId, qqSecret, to, text, qqMarkdown);
+          const result = await sendQQBot(qqAppId, qqSecret, to, content, qqMarkdown);
           if (result.ok) {
             logger.info(`[direct-relay] ✓ qqbot → ${to}`);
             json(res, 200, { ok: true, channel: "qqbot" });

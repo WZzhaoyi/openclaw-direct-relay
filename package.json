@@ -1,15 +1,37 @@
 {
-  "name": "direct-relay",
-  "version": "0.2.0",
-  "description": "Direct message relay to QQBot/Telegram, bypassing LLM",
+  "name": "@wzzhaoyi/direct-relay",
+  "version": "0.2.1",
+  "description": "Lightweight message relay plugin for OpenClaw — push notifications to QQBot, Telegram, Discord, Slack, Signal, WhatsApp, iMessage and Line, bypassing LLM",
   "type": "module",
   "main": "index.ts",
   "files": [
     "index.ts",
-    "openclaw.plugin.json"
+    "openclaw.plugin.json",
+    "LICENSE",
+    "examples/"
   ],
   "openclaw": {
     "extensions": ["./index.ts"]
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "relay",
+    "notification",
+    "qqbot",
+    "telegram",
+    "discord",
+    "slack",
+    "signal",
+    "whatsapp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wzzhaoyi/openclaw-direct-relay.git"
+  },
+  "homepage": "https://github.com/wzzhaoyi/openclaw-direct-relay#readme",
+  "bugs": {
+    "url": "https://github.com/wzzhaoyi/openclaw-direct-relay/issues"
   },
   "peerDependencies": {
     "openclaw": "*"

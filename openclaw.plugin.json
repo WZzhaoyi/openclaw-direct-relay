@@ -1,8 +1,8 @@
 {
   "id": "direct-relay",
   "name": "Direct Relay",
-  "description": "Direct message relay to QQBot/Telegram, bypassing LLM",
-  "version": "0.2.0",
+  "description": "Relay notifications to QQBot, Telegram, Discord, Slack, Signal, WhatsApp, iMessage and Line, bypassing LLM",
+  "version": "0.2.1",
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
