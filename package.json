@@ -8,6 +8,8 @@
     "index.ts",
     "openclaw.plugin.json",
     "LICENSE",
+    "README.md",
+    "README.zh.md",
     "examples/"
   ],
   "openclaw": {

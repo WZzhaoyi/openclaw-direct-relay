@@ -10,6 +10,7 @@ plan/
 # IDE
 .idea/
 .vscode/
+.claude/
 
 # openclaw config (contains secrets)
 openclaw.json
